@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEL4 Production</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  margin: 0;
+  padding: 15px;
+}
+
+.container {
+  max-width: 500px;
+  margin: auto;
+}
+
+.header {
+  background: #123b70;
+  color: white;
+  text-align: center;
+  padding: 18px;
+  border-radius: 12px;
+}
+
+.card {
+  background: white;
+  padding: 15px;
+  margin-top: 15px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #ccc;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+.add {
+  background: #1769aa;
+  color: white;
+}
+
+.whatsapp {
+  background: #20b95a;
+  color: white;
+}
+
+.remove {
+  background: #dc3545;
+  color: white;
+}
+
+h3 {
+  color: #123b70;
+  margin-top: 5px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+  <h2>VEL4 QR PRODUCTION</h2>
+  <p>Daily Production Entry</p>
+</div>
+
+<div class="card">
+  <label>Line Number</label>
+  <input type="text" id="line" placeholder="Enter Line Number">
+
+  <label>Date</label>
+  <input type="date" id="date">
+</div>
+
+<div id="lampEntries">
+
+<div class="card lamp">
+  <h3>Lamp Details 1</h3>
+
+  <label>Lamp Name</label>
+  <input type="text" class="lampName" placeholder="Enter Lamp Name">
+
+  <label>Total Quantity</label>
+  <input type="number" class="total" placeholder="Total Quantity">
+
+  <label>Rejection Quantity</label>
+  <input type="number" class="reject" placeholder="Rejection Quantity">
+
+  <label>Rejection Reason</label>
+  <input type="text" class="reason" placeholder="Enter Rejection Reason">
+</div>
+
+</div>
+
+<button class="add" onclick="addLamp()">+ ADD LAMP</button>
+
+<div class="card">
+  <h3>Production Summary</h3>
+  <p>Total Production: <b id="totalQty">0</b></p>
+  <p>Total Rejection: <b id="rejectQty">0</b></p>
+
+  <button class="whatsapp" onclick="sendWhatsApp()">
+    TODAY PROD ON WHATSAPP
+  </button>
+</div>
+
+</div>
+
+<script>
+
+// Set today's date
+document.getElementById("date").value =
+new Date().toISOString().split("T")[0];
+
+// Add new lamp entry
+function addLamp() {
+  let count = document.querySelectorAll(".lamp").length + 1;
+
+  let div = document.createElement("div");
+  div.className = "card lamp";
+
+  div.innerHTML = `
+    <h3>Lamp Details ${count}</h3>
+
+    <label>Lamp Name</label>
+    <input type="text" class="lampName" placeholder="Enter Lamp Name">
+
+    <label>Total Quantity</label>
+    <input type="number" class="total" placeholder="Total Quantity">
+
+    <label>Rejection Quantity</label>
+    <input type="number" class="reject" placeholder="Rejection Quantity">
+
+    <label>Rejection Reason</label>
+    <input type="text" class="reason" placeholder="Enter Rejection Reason">
+
+    <button class="remove" onclick="this.parentElement.remove(); updateSummary()">
+      REMOVE
+    </button>
+  `;
+
+  document.getElementById("lampEntries").appendChild(div);
+  updateSummary();
+}
+
+// Calculate summary
+function updateSummary() {
+  let total = 0;
+  let reject = 0;
+
+  document.querySelectorAll(".total").forEach(e => {
+    total += Number(e.value) || 0;
+  });
+
+  document.querySelectorAll(".reject").forEach(e => {
+    reject += Number(e.value) || 0;
+  });
+
+  document.getElementById("totalQty").innerText = total;
+  document.getElementById("rejectQty").innerText = reject;
+}
+
+// Update summary when quantities change
+document.addEventListener("input", updateSummary);
+
+// Send production report to WhatsApp
+function sendWhatsApp() {
+
+  let line = document.getElementById("line").value;
+  let date = document.getElementById("date").value;
+
+  if (!line) {
+    alert("Please enter Line Number");
+    return;
+  }
+
+  let message = "*VEL4 TODAY PRODUCTION REPORT*\n\n";
+  message += "Line Number: " + line + "\n";
+  message += "Date: " + date + "\n\n";
+
+  let total = 0;
+  let reject = 0;
+
+  document.querySelectorAll(".lamp").forEach((lamp, index) => {
+
+    let name = lamp.querySelector(".lampName").value;
+    let qty = Number(lamp.querySelector(".total").value) || 0;
+    let rej = Number(lamp.querySelector(".reject").value) || 0;
+    let reason = lamp.querySelector(".reason").value;
+
+    if (name) {
+      message += (index + 1) + ". Lamp: " + name + "\n";
+      message += "Total Quantity: " + qty + "\n";
+      message += "Rejection: " + rej + "\n";
+      message += "Reason: " + (reason || "Not specified") + "\n\n";
+    }
+
+    total += qty;
+    reject += rej;
+  });
+
+  message += "--------------------\n";
+  message += "TOTAL PRODUCTION: " + total + "\n";
+  message += "TOTAL REJECTION: " + reject;
+
+  // Replace with your WhatsApp number
+  let whatsappNumber = "91XXXXXXXXXX";
+
+  let url = "https://wa.me/" + whatsappNumber +
+            "?text=" + encodeURIComponent(message);
+
+  window.open(url, "_blank");
+}
+
+</script>
+
+</body>
+</html>
